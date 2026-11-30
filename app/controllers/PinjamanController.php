@@ -14,11 +14,7 @@ class PinjamanController extends Controller
         $this->requireRole('anggota');
         $id = Auth::idAnggota();
         $cfg = DB::cfg();
-        $anggota = Anggota::find($id);
-        $syarat = null;
-        if ($anggota['status'] !== 'aktif') $syarat = 'Anggota tidak berstatus aktif.';
-        elseif (array_filter(Pinjaman::list($id), fn($p) => in_array($p['status'], Pinjaman::AKTIF))) $syarat = 'Masih ada pinjaman yang sedang berjalan/diproses.';
-        $this->render('pinjaman/ajukan', ['title' => 'Ajukan Pinjaman', 'plafon' => Pinjaman::plafon($id), 'syarat' => $syarat,
+        $this->render('pinjaman/ajukan', ['title' => 'Ajukan Pinjaman', 'plafon' => Pinjaman::plafon($id),
             'simpanan' => Simpanan::ringkasan($id), 'bunga' => $cfg['bunga_persen'], 'kali' => $cfg['plafon_kali']]);
     }
 

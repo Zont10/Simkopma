@@ -1,22 +1,24 @@
-<?php
-$pinjAktif = null;
-foreach ($pinjaman as $p) if (in_array($p['status'], Pinjaman::AKTIF)) { $pinjAktif = $p; break; }
-$aktifCair = $pinjAktif && $pinjAktif['status'] === 'dicairkan';
-$proses = $pinjAktif && !$aktifCair ? $pinjAktif : null;
-?>
-<h3 class="mb-4">Selamat datang, <?= e(Auth::user()['nama']) ?></h3>
+<h3 class="mb-1">Halo, <?= e(Auth::user()['nama']) ?></h3>
+<p class="text-muted">Anggota <?= e($anggota['no_anggota']) ?> &middot; <?= e($anggota['prodi']) ?></p>
 <div class="row g-3 mb-4">
-  <div class="col-lg-4"><div class="card card-accent green"><div class="card-body px-4 py-3">
-    <div class="big green"><?= rupiah($simpanan['total']) ?></div><div class="sub">Total saldo simpanan</div></div></div></div>
-  <div class="col-lg-4"><div class="card card-accent gray"><div class="card-body px-4 py-3">
-    <div class="big gray"><?= $aktifCair ? rupiah($pinjAktif['jumlah_pinjaman']) : 'Tidak ada' ?></div><div class="sub">Pinjaman aktif</div></div></div></div>
-  <div class="col-lg-4"><div class="card card-accent blue"><div class="card-body px-4 py-3">
-    <div class="big blue"><?= $proses ? e(ucfirst($proses['status'])) : '-' ?></div>
-    <div class="sub"><?= $proses ? 'Pengajuan #P-' . str_pad((string) $proses['id_pinjaman'], 3, '0', STR_PAD_LEFT) . ' (' . rupiah($proses['jumlah_pinjaman']) . ')' : 'Tidak ada pengajuan diproses' ?></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Total simpanan</div><div class="fs-5 fw-bold"><?= rupiah($simpanan['total']) ?></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Pokok / Wajib</div><div class="fw-bold"><?= rupiah($simpanan['pokok']) ?> / <?= rupiah($simpanan['wajib']) ?></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Sukarela</div><div class="fs-5 fw-bold"><?= rupiah($simpanan['sukarela']) ?></div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card"><div class="card-body"><div class="small text-muted">Plafon pinjaman</div><div class="fs-5 fw-bold"><?= rupiah($plafon) ?></div></div></div></div>
 </div>
-<h5 class="mb-2">Riwayat Transaksi Terakhir</h5>
-<div class="card table-card"><div class="table-responsive"><table class="table">
-  <thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Jumlah</th></tr></thead><tbody>
-  <?php foreach ($riwayat as $r): ?><tr><td><?= tgl($r['waktu']) ?></td><td><?= e($r['jenis']) ?></td><td><?= e($r['ket']) ?></td><td><?= rupiah($r['jumlah']) ?></td></tr>
-  <?php endforeach; if (!$riwayat) echo '<tr><td colspan="4" class="text-muted">Belum ada transaksi.</td></tr>'; ?>
-</tbody></table></div></div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <div class="d-flex justify-content-between"><h6>Pinjaman saya</h6><a href="<?= url('pinjaman/ajukan') ?>" class="btn btn-sm btn-success">Ajukan</a></div>
+    <table class="table table-sm mb-0"><tbody>
+    <?php foreach ($pinjaman as $p): ?><tr><td><?= tgl($p['tanggal_pengajuan']) ?></td><td class="num"><?= rupiah($p['jumlah_pinjaman']) ?></td><td><?= badge_status($p['status']) ?></td>
+      <td><a href="<?= url('pinjaman/detail', ['id' => $p['id_pinjaman']]) ?>">Detail</a></td></tr>
+    <?php endforeach; if (!$pinjaman) echo '<tr><td class="text-muted">Belum ada pinjaman.</td></tr>'; ?></tbody></table>
+  </div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-body">
+    <h6>Belanja terakhir</h6>
+    <table class="table table-sm mb-0"><tbody>
+    <?php foreach ($belanja as $b): ?><tr><td><?= e($b['no_nota']) ?></td><td><?= tgl($b['tanggal_transaksi'], true) ?></td><td class="num"><?= rupiah($b['total']) ?></td>
+      <td><a href="<?= url('penjualan/nota', ['id' => $b['id_penjualan']]) ?>">Nota</a></td></tr>
+    <?php endforeach; if (!$belanja) echo '<tr><td class="text-muted">Belum ada belanja.</td></tr>'; ?></tbody></table>
+  </div></div></div>
+</div>

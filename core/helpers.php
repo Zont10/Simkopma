@@ -41,22 +41,8 @@ function old(string $k, $default = '') { return $_POST[$k] ?? $default; }
 
 function badge_status(string $s): string
 {
-    $map = ['diajukan' => 'amber', 'diverifikasi' => 'blue', 'disetujui' => 'green', 'ditolak' => 'red',
-        'dicairkan' => 'gray', 'lunas' => 'green', 'selesai' => 'green', 'dibatalkan' => 'red',
-        'aktif' => 'green', 'nonaktif' => 'gray'];
-    return '<span class="pill pill-' . ($map[$s] ?? 'gray') . '">' . e(ucfirst($s)) . '</span>';
-}
-
-/** Format ringkas untuk kartu dashboard: Rp 12,4 jt */
-function juta($n): string
-{
-    $n = (float) $n;
-    return $n >= 1000000 ? 'Rp ' . number_format($n / 1000000, 1, ',', '.') . ' jt' : rupiah($n);
-}
-
-/** Waktu aktivitas: jam bila ada, tanggal saja bila tidak. */
-function waktu($d): string
-{
-    $t = strtotime($d);
-    return date('H:i', $t) === '00:00' ? date('d/m/Y', $t) : date('d/m H:i', $t);
+    $map = ['diajukan' => 'secondary', 'diverifikasi' => 'info', 'disetujui' => 'primary', 'ditolak' => 'danger',
+        'dicairkan' => 'warning', 'lunas' => 'success', 'selesai' => 'success', 'dibatalkan' => 'danger',
+        'aktif' => 'success', 'nonaktif' => 'secondary'];
+    return '<span class="badge text-bg-' . ($map[$s] ?? 'light') . '">' . e(ucfirst($s)) . '</span>';
 }
