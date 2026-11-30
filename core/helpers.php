@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 function e($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
 
 function base_url(): string
@@ -41,8 +41,9 @@ function old(string $k, $default = '') { return $_POST[$k] ?? $default; }
 
 function badge_status(string $s): string
 {
-    $map = ['diajukan' => 'secondary', 'diverifikasi' => 'info', 'disetujui' => 'primary', 'ditolak' => 'danger',
-        'dicairkan' => 'warning', 'lunas' => 'success', 'selesai' => 'success', 'dibatalkan' => 'danger',
+    $map = ['diajukan' => 'warning', 'diverifikasi' => 'info', 'disetujui' => 'success', 'ditolak' => 'danger',
+        'dicairkan' => 'secondary', 'lunas' => 'success', 'selesai' => 'success', 'dibatalkan' => 'danger',
         'aktif' => 'success', 'nonaktif' => 'secondary'];
     return '<span class="badge text-bg-' . ($map[$s] ?? 'light') . '">' . e(ucfirst($s)) . '</span>';
 }
+

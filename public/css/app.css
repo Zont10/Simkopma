@@ -22,3 +22,34 @@ body { background: #f4f6f8; }
   .card { box-shadow: none; border: 0; }
   .content { padding: 0 !important; }
 }
+
+/* ===== Palet warna Figma (tata letak tetap) ===== */
+:root { --navy: #1f3a5f; --blue: #2e86ab; --blue-dark: #276f8f; --green: #2e9e5b; --amber: #e5a50a; --red: #d94646; --gray: #6b7788; --row: #edf1f9; }
+body { background: #f5f7fb; }
+h3, h4, h5, h6 { color: var(--navy); }
+a { color: var(--blue); }
+.sidebar { background: var(--navy); }
+.sidebar .nav-link { color: #e3ebf6; }
+.sidebar .nav-link.active { background: var(--blue); color: #fff; }
+.menu-group { color: #fff; }
+.navbar.bg-success { background: var(--navy) !important; }
+.login-wrap { background: linear-gradient(135deg, var(--navy), var(--blue)); }
+.stat-card { border-left-color: var(--blue); }
+.row > div:nth-child(2) > .stat-card { border-left-color: var(--green); }
+.row > div:nth-child(3) > .stat-card { border-left-color: var(--amber); }
+.row > div:nth-child(4) > .stat-card { border-left-color: var(--red); }
+.btn-success, .btn-primary { --bs-btn-bg: var(--blue); --bs-btn-border-color: var(--blue); --bs-btn-hover-bg: var(--blue-dark); --bs-btn-hover-border-color: var(--blue-dark); --bs-btn-active-bg: var(--blue-dark); --bs-btn-active-border-color: var(--blue-dark); --bs-btn-disabled-bg: var(--blue); --bs-btn-disabled-border-color: var(--blue); }
+.btn-outline-success, .btn-outline-primary { --bs-btn-color: var(--blue); --bs-btn-border-color: var(--blue); --bs-btn-hover-bg: var(--blue); --bs-btn-hover-border-color: var(--blue); --bs-btn-active-bg: var(--blue); --bs-btn-active-border-color: var(--blue); }
+.btn-outline-danger { --bs-btn-color: var(--red); --bs-btn-border-color: var(--red); --bs-btn-hover-bg: var(--red); --bs-btn-hover-border-color: var(--red); }
+.btn-danger { --bs-btn-bg: var(--red); --bs-btn-border-color: var(--red); }
+.form-control:focus, .form-select:focus { border-color: var(--blue); box-shadow: 0 0 0 .2rem rgba(46,134,171,.15); }
+.table thead th { background: var(--navy); color: #fff; border-color: var(--navy); }
+.table-hover > tbody > tr:hover > * { --bs-table-hover-bg: #e1e8f5; }
+.table > tbody > tr:nth-child(odd):not(.table-warning):not(.table-danger) > * { background-color: var(--row); }
+.badge.text-bg-success { background: var(--green) !important; }
+.badge.text-bg-info { background: var(--blue) !important; color: #fff !important; }
+.badge.text-bg-primary { background: var(--green) !important; }
+.badge.text-bg-warning { background: var(--amber) !important; color: #fff !important; }
+.badge.text-bg-danger { background: var(--red) !important; }
+.badge.text-bg-secondary { background: var(--gray) !important; }
+.text-bg-dark { background: var(--navy) !important; }

@@ -1,9 +1,9 @@
-<?php
+﻿<?php
 $scripts = '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script>
 new Chart(document.getElementById("cJual"), {type:"bar", data:{labels:' . json_encode(array_column($harian, 'label')) . ',
- datasets:[{label:"Omzet (Rp)", data:' . json_encode(array_column($harian, 'total')) . ', backgroundColor:"#22c55e"}]}, options:{plugins:{legend:{display:false}}}});
+ datasets:[{label:"Omzet (Rp)", data:' . json_encode(array_column($harian, 'total')) . ', backgroundColor:"#2e86ab"}]}, options:{plugins:{legend:{display:false}}}});
 new Chart(document.getElementById("cSimp"), {type:"doughnut", data:{labels:' . json_encode(array_map('ucfirst', array_column($komposisi, 'jenis'))) . ',
- datasets:[{data:' . json_encode(array_map('floatval', array_column($komposisi, 'total'))) . ', backgroundColor:["#16a34a","#facc15","#38bdf8"]}]}});
+ datasets:[{data:' . json_encode(array_map('floatval', array_column($komposisi, 'total'))) . ', backgroundColor:["#2e9e5b","#2e86ab","#e5a50a"]}]}});
 </script>';
 $cards = [
     ['Omzet hari ini', rupiah($r['omzet_hari']), 'bi-currency-dollar'],
@@ -42,3 +42,4 @@ $cards = [
     <?php endforeach; if (!$menunggu) echo '<tr><td class="text-muted">Tidak ada.</td></tr>'; ?></tbody></table>
   </div></div></div>
 </div>
+

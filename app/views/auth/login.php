@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Masuk - SIMKOPMA</title>
@@ -7,7 +7,7 @@
 </head><body>
 <div class="login-wrap p-3">
   <div class="card p-4" style="width:100%;max-width:400px">
-    <h3 class="fw-bold text-success mb-0">SIMKOPMA</h3>
+    <h3 class="fw-bold mb-0">SIMKOPMA</h3>
     <p class="text-muted">Sistem Informasi Manajemen Koperasi Mahasiswa</p>
     <?php if ($error): ?><div class="alert alert-danger py-2"><?= e($error) ?></div><?php endif; ?>
     <form method="post" action="<?= url('auth/login') ?>">
@@ -22,3 +22,4 @@
   </div>
 </div>
 </body></html>
+
