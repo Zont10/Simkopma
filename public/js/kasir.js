@@ -1,21 +1,21 @@
 (function () {
   const cart = {}; // id -> {b, qty}
-  const fmt = n => 'Rp ' + Math.round(n).toLocaleString('id-ID');
-  const cari = document.getElementById('cari'), hasil = document.getElementById('hasil');
-  const tbody = document.querySelector('#tabelKeranjang tbody');
+  const fmt = n => Math.round(n).toLocaleString('id-ID');
+  const cari = document.getElementById('cari');
+  const tbBarang = document.querySelector('#tabelBarang tbody');
+  const tbCart = document.querySelector('#tabelKeranjang tbody');
 
   function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 
   function tampil() {
     const q = cari.value.trim().toLowerCase();
-    hasil.innerHTML = '';
+    tbBarang.innerHTML = '';
     BARANG.filter(b => !q || b.nama.toLowerCase().includes(q) || b.kode.toLowerCase().includes(q)).forEach(b => {
-      const a = document.createElement('button');
-      a.type = 'button';
-      a.className = 'list-group-item list-group-item-action d-flex justify-content-between' + (b.stok < 1 ? ' disabled' : '');
-      a.innerHTML = '<span>' + esc(b.nama) + '<br><small class="text-muted">' + esc(b.kode) + ' &middot; stok ' + b.stok + '</small></span><b>' + fmt(b.harga) + '</b>';
-      a.onclick = () => tambah(b);
-      hasil.appendChild(a);
+      const tr = document.createElement('tr');
+      if (b.stok < 1) tr.className = 'habis';
+      tr.innerHTML = '<td>' + esc(b.kode) + '</td><td>' + esc(b.nama) + '</td><td>' + fmt(b.harga) + '</td><td>' + b.stok + '</td>';
+      tr.onclick = () => { if (b.stok > 0) tambah(b); };
+      tbBarang.appendChild(tr);
     });
   }
 
@@ -27,29 +27,29 @@
   }
 
   function gambar() {
-    tbody.innerHTML = '';
+    tbCart.innerHTML = '';
     let total = 0;
     Object.values(cart).forEach(it => {
       const sub = it.qty * it.b.harga; total += sub;
       const tr = document.createElement('tr');
       tr.innerHTML = '<td>' + esc(it.b.nama) + '<input type="hidden" name="id_barang[]" value="' + it.b.id + '"></td>' +
-        '<td class="num">' + fmt(it.b.harga) + '</td>' +
         '<td><input type="number" name="jumlah[]" class="form-control form-control-sm" min="1" max="' + it.b.stok + '" value="' + it.qty + '"></td>' +
-        '<td class="num">' + fmt(sub) + '</td>' +
-        '<td><button type="button" class="btn btn-sm btn-outline-danger">&times;</button></td>';
+        '<td>' + fmt(sub) + '</td>' +
+        '<td><button type="button" class="btn btn-sm btn-aksi-merah">&times;</button></td>';
       tr.querySelector('input[type=number]').onchange = e => {
         let v = parseInt(e.target.value) || 1;
         if (v > it.b.stok) { alert('Melebihi stok (' + it.b.stok + ').'); v = it.b.stok; }
         it.qty = Math.max(1, v); gambar();
       };
       tr.querySelector('button').onclick = () => { delete cart[it.b.id]; gambar(); };
-      tbody.appendChild(tr);
+      tbCart.appendChild(tr);
     });
-    document.getElementById('total').textContent = fmt(total);
+    if (!Object.keys(cart).length) tbCart.innerHTML = '<tr><td colspan="4" class="text-muted">Keranjang kosong.</td></tr>';
+    document.getElementById('total').textContent = 'Rp ' + fmt(total);
     document.getElementById('btnSimpan').disabled = Object.keys(cart).length === 0;
   }
 
   cari.addEventListener('input', tampil);
-  cari.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = hasil.querySelector('button:not(.disabled)'); if (f) f.click(); } });
-  tampil();
+  cari.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const f = tbBarang.querySelector('tr:not(.habis)'); if (f) f.click(); } });
+  tampil(); gambar();
 })();

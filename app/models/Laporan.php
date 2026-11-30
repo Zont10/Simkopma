@@ -76,4 +76,44 @@ class Laporan
     {
         return DB::all("SELECT DATE_FORMAT(tanggal_gabung,'%Y-%m') AS bulan, COUNT(*) AS jumlah FROM anggota GROUP BY bulan ORDER BY bulan DESC LIMIT 12");
     }
+
+    public static function omzetBulan(string $periode): float
+    {
+        return (float) DB::val("SELECT COALESCE(SUM(total),0) FROM penjualan WHERE status='selesai' AND DATE_FORMAT(tanggal_transaksi,'%Y-%m')=?", [$periode]);
+    }
+
+    /** Omzet per minggu dalam sebulan (1-7, 8-14, 15-21, 22-akhir), dalam juta rupiah. */
+    public static function penjualanMingguan(string $periode): array
+    {
+        $rows = DB::all("SELECT LEAST(4, FLOOR((DAY(tanggal_transaksi)-1)/7)+1) AS mgg, SUM(total) AS total FROM penjualan
+            WHERE status='selesai' AND DATE_FORMAT(tanggal_transaksi,'%Y-%m')=? GROUP BY mgg", [$periode]);
+        $map = array_column($rows, 'total', 'mgg');
+        $out = [];
+        for ($i = 1; $i <= 4; $i++) $out[] = ['label' => "Mgg $i", 'total' => round(((float) ($map[$i] ?? 0)) / 1000000, 2)];
+        return $out;
+    }
+
+    /** Aktivitas terbaru lintas transaksi (untuk beranda petugas). */
+    public static function aktivitas(int $limit = 6): array
+    {
+        return DB::all("SELECT * FROM (
+            SELECT p.tanggal_transaksi AS waktu, 'Penjualan' AS jenis, CONCAT('Nota ', p.no_nota, ' (', COALESCE(u.nama,'Umum'), ')') AS ket, p.total AS jumlah
+              FROM penjualan p LEFT JOIN anggota a ON a.id_anggota=p.id_anggota LEFT JOIN users u ON u.id_user=a.id_user WHERE p.status='selesai'
+            UNION ALL
+            SELECT CAST(s.tanggal AS DATETIME), 'Simpanan', CONCAT(IF(s.tipe='setor','Setor ','Tarik '), s.jenis, ' ', a.no_anggota), s.jumlah
+              FROM simpanan s JOIN anggota a ON a.id_anggota=s.id_anggota
+            UNION ALL
+            SELECT CAST(tanggal_pengajuan AS DATETIME), 'Pinjaman', CONCAT('Pengajuan baru #P-', LPAD(id_pinjaman,3,'0')), jumlah_pinjaman FROM pinjaman
+          ) x ORDER BY waktu DESC LIMIT $limit");
+    }
+
+    /** Riwayat transaksi satu anggota: simpanan dan belanja. */
+    public static function riwayatAnggota(int $idAnggota, int $limit = 6): array
+    {
+        return DB::all("SELECT * FROM (
+            SELECT CAST(tanggal AS DATETIME) AS waktu, 'Simpanan' AS jenis, CONCAT(IF(tipe='setor','Setor ','Tarik '), jenis) AS ket, jumlah FROM simpanan WHERE id_anggota=?
+            UNION ALL
+            SELECT tanggal_transaksi, 'Belanja', CONCAT('Nota ', no_nota), total FROM penjualan WHERE id_anggota=? AND status='selesai'
+          ) x ORDER BY waktu DESC LIMIT $limit", [$idAnggota, $idAnggota]);
+    }
 }
