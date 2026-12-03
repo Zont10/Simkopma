@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 $labelsJual = json_encode(array_column($harian, 'label'));
 $dataJual = json_encode(array_column($harian, 'total'));
 $labelsSimp = json_encode(array_map('ucfirst', array_column($komposisi, 'jenis')));
@@ -69,12 +69,11 @@ new Chart(document.getElementById('cSimp'), {
     }]
   },
   options: {
-    cutout: '72%',
+    responsive: true,
+    maintainAspectRatio: true,
+    cutout: '75%',
     plugins: {
-      legend: {
-        position: 'bottom',
-        labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 16, font: { size: 12, weight: '500' } }
-      },
+      legend: { display: false },
       tooltip: {
         backgroundColor: '#0f172a', padding: 10, cornerRadius: 10,
         callbacks: { label: ctx => ctx.label + ': Rp ' + Number(ctx.raw).toLocaleString('id-ID') }
@@ -180,11 +179,23 @@ HTML;
       <div class="card-body p-4 d-flex flex-column">
         <h6 class="mb-0">Komposisi simpanan</h6>
         <div class="text-muted small mb-3">Proporsi Pokok, Wajib &amp; Sukarela</div>
-        <div class="donut-wrap my-auto w-100">
-          <canvas id="cSimp"></canvas>
-          <div class="donut-center" style="padding-bottom:34px">
-            <span class="text-muted" style="font-size:.72rem">Total</span>
-            <span class="fw-bold" style="font-size:.95rem"><?= rupiah($r['total_simpanan']) ?></span>
+        <div class="my-auto">
+          <div class="donut-wrap">
+            <canvas id="cSimp"></canvas>
+            <div class="donut-center">
+              <span class="donut-lbl">Total</span>
+              <span class="donut-val"><?= rupiah($r['total_simpanan']) ?></span>
+            </div>
+          </div>
+          <div class="donut-legend">
+            <?php
+            $warnaSimp = ['#10b981', '#0284c7', '#f59e0b'];
+            foreach ($komposisi as $i => $k): ?>
+              <span class="donut-legend-item">
+                <span class="donut-dot" style="background:<?= $warnaSimp[$i % 3] ?>"></span>
+                <?= e(ucfirst($k['jenis'])) ?>
+              </span>
+            <?php endforeach; ?>
           </div>
         </div>
       </div>
