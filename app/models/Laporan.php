@@ -76,4 +76,39 @@ class Laporan
     {
         return DB::all("SELECT DATE_FORMAT(tanggal_gabung,'%Y-%m') AS bulan, COUNT(*) AS jumlah FROM anggota GROUP BY bulan ORDER BY bulan DESC LIMIT 12");
     }
+
+    /** Rekap transaksi per bulan (penjualan, laba kotor, simpanan bersih, angsuran masuk). */
+    public static function rekapBulanan(int $limit = 12): array
+    {
+        $jual = DB::all("SELECT DATE_FORMAT(tanggal_transaksi,'%Y-%m') AS bulan, COUNT(*) AS jml_nota, SUM(total) AS omzet
+            FROM penjualan WHERE status='selesai' GROUP BY bulan");
+        $laba = DB::all("SELECT DATE_FORMAT(p.tanggal_transaksi,'%Y-%m') AS bulan, SUM(d.subtotal - d.jumlah*b.harga_beli) AS laba
+            FROM detail_penjualan d JOIN penjualan p ON p.id_penjualan=d.id_penjualan JOIN barang b ON b.id_barang=d.id_barang
+            WHERE p.status='selesai' GROUP BY bulan");
+        $simp = DB::all("SELECT DATE_FORMAT(tanggal,'%Y-%m') AS bulan, SUM(IF(tipe='setor',jumlah,-jumlah)) AS simpanan
+            FROM simpanan GROUP BY bulan");
+        $angs = DB::all("SELECT DATE_FORMAT(tanggal_bayar,'%Y-%m') AS bulan, SUM(jumlah_bayar) AS angsuran
+            FROM angsuran GROUP BY bulan");
+
+        $map = [];
+        foreach ($jual as $r) $map[$r['bulan']]['jml_nota'] = (int) $r['jml_nota'];
+        foreach ($jual as $r) $map[$r['bulan']]['omzet'] = (float) $r['omzet'];
+        foreach ($laba as $r) $map[$r['bulan']]['laba'] = (float) $r['laba'];
+        foreach ($simp as $r) $map[$r['bulan']]['simpanan'] = (float) $r['simpanan'];
+        foreach ($angs as $r) $map[$r['bulan']]['angsuran'] = (float) $r['angsuran'];
+
+        krsort($map);
+        $out = [];
+        foreach (array_slice($map, 0, $limit, true) as $bln => $v) {
+            $out[] = [
+                'bulan'    => $bln,
+                'jml_nota' => $v['jml_nota'] ?? 0,
+                'omzet'    => $v['omzet'] ?? 0,
+                'laba'     => $v['laba'] ?? 0,
+                'simpanan' => $v['simpanan'] ?? 0,
+                'angsuran' => $v['angsuran'] ?? 0,
+            ];
+        }
+        return $out;
+    }
 }

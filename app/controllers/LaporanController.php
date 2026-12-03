@@ -13,6 +13,7 @@ class LaporanController extends Controller
             'terlaris' => Laporan::barangTerlaris($dari, $sampai),
             'laba' => $full ? Laporan::labaKotor($dari, $sampai) : null,
             'menipis' => Barang::menipis(),
+            'rekapBulanan' => Laporan::rekapBulanan(12),
             'simpanan' => $full ? Laporan::simpananPerAnggota() : [],
             'pinjaman' => $full ? Laporan::pinjamanBerjalan() : [],
             'keanggotaan' => $full ? Laporan::keanggotaan() : [],

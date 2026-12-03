@@ -4,6 +4,30 @@
   <div class="col-auto"><input type="date" name="sampai" class="form-control" value="<?= e($sampai) ?>"></div>
   <div class="col-auto"><button class="btn btn-outline-success">Terapkan</button></div></form>
 
+<div class="card mb-3"><div class="card-body">
+  <h6 class="mb-3">Rekap transaksi per bulan</h6>
+  <div class="table-responsive"><table class="table table-hover table-sm mb-0">
+    <thead><tr><th>Bulan</th><th class="num">Nota</th><th class="num">Omzet penjualan</th><?php if ($full): ?><th class="num">Estimasi laba</th><th class="num">Simpanan bersih</th><th class="num">Angsuran masuk</th><?php endif; ?><th class="no-print"></th></tr></thead>
+    <tbody>
+    <?php foreach ($rekapBulanan as $rb):
+      $awal = $rb['bulan'] . '-01';
+      $akhir = date('Y-m-t', strtotime($awal)); ?>
+      <tr>
+        <td class="fw-semibold"><?= e(date('M Y', strtotime($awal))) ?></td>
+        <td class="num"><?= $rb['jml_nota'] ?></td>
+        <td class="num"><?= rupiah($rb['omzet']) ?></td>
+        <?php if ($full): ?>
+        <td class="num"><?= rupiah($rb['laba']) ?></td>
+        <td class="num"><?= rupiah($rb['simpanan']) ?></td>
+        <td class="num"><?= rupiah($rb['angsuran']) ?></td>
+        <?php endif; ?>
+        <td class="text-end no-print"><a class="btn btn-sm btn-outline-secondary" href="<?= url('laporan/index', ['dari' => $awal, 'sampai' => $akhir]) ?>">Lihat bulan</a></td>
+      </tr>
+    <?php endforeach; if (!$rekapBulanan) echo '<tr><td colspan="7" class="text-muted">Belum ada data.</td></tr>'; ?>
+    </tbody>
+  </table></div>
+</div></div>
+
 <div class="card mb-3"><div class="card-body"><h6>Laporan penjualan <small class="text-muted"><?= tgl($dari) ?> - <?= tgl($sampai) ?></small></h6>
 <div class="row"><div class="col-lg-6"><table class="table table-sm"><thead><tr><th>Tanggal</th><th class="num">Jumlah nota</th><th class="num">Omzet</th></tr></thead><tbody>
 <?php $tot = 0; foreach ($penjualan as $r2): $tot += $r2['omzet']; ?><tr><td><?= tgl($r2['tanggal']) ?></td><td class="num"><?= $r2['jml_nota'] ?></td><td class="num"><?= rupiah($r2['omzet']) ?></td></tr>
